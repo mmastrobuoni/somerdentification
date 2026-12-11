@@ -8,6 +8,7 @@ import re
 import time
 import uuid
 from datetime import datetime, timezone
+from functools import lru_cache
 
 import boto3
 from botocore.exceptions import ClientError
@@ -15,10 +16,15 @@ from botocore.exceptions import ClientError
 DB = boto3.client("dynamodb")
 TABLE = os.environ["TABLE_NAME"]
 ALLOWED = set(os.environ["ALLOWED_ORIGINS"].split(","))
-REVIEW_HASH = os.environ["REVIEW_KEY_HASH"]
-VISITOR_PEPPER = os.environ["VISITOR_PEPPER"]
+SSM = boto3.client("ssm")
 DAY = 86400
 RECORD_ID = re.compile(r"\d{13}-[0-9a-f]{32}")
+
+
+@lru_cache(maxsize=1)
+def review_hash():
+    value = SSM.get_parameter(Name="/familiar-faces/review-key-hash", WithDecryption=True)
+    return value["Parameter"]["Value"]
 
 
 def string(value):
@@ -64,7 +70,7 @@ def text(data, name, limit):
 
 
 def items(category):
-    args = {"TableName":TABLE, "KeyConditionExpression":"category = :category",
+    args = {"TableName":TABLE, "ConsistentRead":True, "KeyConditionExpression":"category = :category",
             "ExpressionAttributeValues":{":category":string(category)}}
     while True:
         page = DB.query(**args)
@@ -94,7 +100,7 @@ def submit(event):
     now = int(time.time())
     address = event["requestContext"]["http"]["sourceIp"]
     day = datetime.fromtimestamp(now,timezone.utc).date().isoformat()
-    visitor = hashlib.sha256(f"{VISITOR_PEPPER}:{day}:{address}".encode()).hexdigest()
+    visitor = hmac.new(bytes.fromhex(review_hash()), f"visitor:{day}:{address}".encode(), hashlib.sha256).hexdigest()
     receipt = f"{int(time.time()*1000):013d}-{uuid.uuid4().hex}"
     item = {**key("suggestion",receipt), "portrait":number(portrait), "name":string(name),
             "evidence":string(evidence), "email":string(email), "state":string("pending")}
@@ -192,7 +198,7 @@ def handler(event, context):
         if path == "/api/review":
             auth = headers.get("authorization","")
             digest = hashlib.sha256(auth[7:].encode()).hexdigest() if auth.startswith("Bearer ") else ""
-            if not hmac.compare_digest(digest,REVIEW_HASH):
+            if not hmac.compare_digest(digest,review_hash()):
                 return response(401,{"error":"Enter a valid organizer key."},origin)
             if method == "POST":
                 status, data = decide(event)

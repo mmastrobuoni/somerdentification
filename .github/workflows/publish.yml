@@ -1,0 +1,48 @@
+name: Publish Familiar Faces
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: familiar-faces-production
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-region: us-east-2
+          role-to-assume: arn:aws:iam::396465334174:role/familiar-faces-github-deploy
+          role-session-name: familiar-faces-publish
+
+      - name: Deploy the API
+        shell: bash
+        run: bash backend/deploy.sh
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
