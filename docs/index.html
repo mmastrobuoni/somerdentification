@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Help put names to the faces in Somerville City Hall’s 1991 mural.">
+<title>Familiar Faces of Somerville</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="./"><span class="flower" aria-hidden="true">✿</span> Familiar Faces</a>
+  <nav aria-label="Site"><a href="#mural">Explore the mural</a><a href="#story">The story</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">SOMERVILLE CITY HALL <span>·</span> EST. 1991</p>
+    <h1>Familiar Faces<span>.</span></h1>
+    <p class="lead">Do you recognize someone in this painting? Help us put names to the city workers who made Somerville run in 1991.</p>
+    <a class="button primary" href="#mural">Find a face</a>
+  </section>
+  <section class="explore" id="mural">
+    <div class="section-head">
+      <div><h2>Explore the mural</h2><p>Tap a face to suggest a name. A neighbor, a coworker, your mom?</p></div>
+      <div class="progress" aria-label="Identification progress"><strong id="progress-count">—</strong><span>main portraits identified</span><progress id="progress" max="36" value="0"></progress></div>
+    </div>
+    <div class="tools">
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="reset" hidden>Reset zoom</button>
+      <label class="toggle"><input type="checkbox" id="show-outlines" aria-controls="portraits"> Show face outlines</label>
+      <button type="button" id="mark-upper" aria-pressed="false">Tag a face upstairs</button>
+      <button type="button" id="share" class="share">Copy link</button>
+      <span id="share-status" role="status"></span>
+    </div>
+    <p id="mark-status" role="status" hidden>Tap the face in the painted City Hall above the portraits.</p>
+    <div class="art-scroll" id="art-scroll" tabindex="0" aria-label="Scrollable mural">
+      <div class="art" id="art"><img id="mural-photo" src="./mural.jpg" width="1956" height="1472" alt="E Pluribus Unum mural, with Somerville City Hall above four groups of city workers"><div id="portraits" role="group" aria-label="Clickable portraits"></div></div>
+    </div>
+    <p class="caption"><em>E Pluribus Unum</em> · Ellen Rounseville · 1991</p>
+    <p id="load-status" role="status"></p>
+    <details id="portrait-directory">
+      <summary>Browse portraits by panel</summary>
+      <div id="directory"></div>
+    </details>
+  </section>
+  <section id="story" class="story">
+    <div class="story-mark" aria-hidden="true">✿</div>
+    <div><p class="eyebrow">THE STORY</p><h2>Out of many, one.</h2>
+    <p>In 1991, Mayor Michael E. Capuano commissioned Ellen Rounseville to paint Somerville’s city workers for the City Hall lobby. The artist set the portraits inside a carved wooden frame made by artisans in the Works Progress Administration around 1939.</p>
+    <p>Every name helps tell the story of the people who kept the city running. Tap a face in the lower panel, or mark a face in the windows above. If you know the dog’s name, we’d love to hear that too.</p>
+    <p><a href="https://www.ellenrounseville.com/about-me">Read about the commission in the artist’s CV</a></p></div>
+  </section>
+</main>
+<footer><span>Familiar Faces of Somerville</span><a href="./review.html">Organizer review</a></footer>
+<dialog id="portrait-dialog" aria-labelledby="portrait-title">
+  <article>
+    <button type="button" class="close" id="close-dialog" aria-label="Close portrait">×</button>
+    <div id="portrait-preview" class="portrait-preview" aria-hidden="true"></div>
+    <p id="portrait-label" class="eyebrow"></p>
+    <h2 id="portrait-title"></h2>
+    <p id="confirmed"></p>
+    <form id="suggestion-form">
+      <label>Who do you think it is?<input name="name" required maxlength="100" autocomplete="off" placeholder="Name or nickname"></label>
+      <label>How do you know?<textarea name="evidence" required maxlength="1200" rows="3" placeholder="Tell us how you recognize them, their connection to Somerville, or where to check."></textarea></label>
+      <label>Your email <span>(optional)</span><input name="email" type="email" maxlength="254" autocomplete="email"></label>
+      <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="fine">Organizers review every suggestion. Only the confirmed name appears on the mural. Your note and email stay with the organizers.</p>
+      <button class="button primary" type="submit">Send suggestion</button>
+    </form>
+    <p id="form-status" role="status"></p>
+  </article>
+</dialog>
+</body>
+</html>
